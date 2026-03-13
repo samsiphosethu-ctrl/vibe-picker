@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Mood</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+ 
+.widget {
+  background: #1B3A2F;
+  border-radius: 20px;
+  padding: 36px 32px 40px;
+  max-width: 480px;
+  width: calc(100% - 48px);
+  margin: 24px auto;
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(27,58,47,0.18);
+}
+ 
+.widget h2 {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+ 
+.widget .sub {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.88rem;
+  margin: 0 0 28px;
+}
+ 
+.vibes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
+ 
+.vibe-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 14px;
+  padding: 18px 12px 16px;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-family: inherit;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+ 
+.vibe-btn:hover {
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(255,255,255,0.35);
+  transform: translateY(-2px);
+}
+ 
+.vibe-btn:active { transform: scale(0.97); }
+ 
+.vibe-btn.selected {
+  border-color: currentColor;
+  background: rgba(255,255,255,0.13);
+  transform: translateY(-2px);
+}
+ 
+.vibe-btn .emoji { font-size: 1.9rem; line-height: 1; }
+ 
+.vibe-btn .label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+ 
+/* per-vibe accent colors */
+.vibe-btn[data-vibe="relax"]  { --accent: #C8A4C0; }
+.vibe-btn[data-vibe="focus"]  { --accent: #A4B8C8; }
+.vibe-btn[data-vibe="sleep"]  { --accent: #A4C0B4; }
+.vibe-btn[data-vibe="social"] { --accent: #C8B8A4; }
+ 
+.vibe-btn.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+ 
+/* result card */
+.result {
+  margin-top: 24px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 14px;
+  padding: 20px 20px 18px;
+  text-align: left;
+  animation: fadeUp 0.28s ease both;
+  display: none;
+}
+ 
+.result.visible { display: block; }
+ 
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+.result .tier {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 5px;
+}
+ 
+.result .strain-name {
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+ 
+.result .desc {
+  color: rgba(255,255,255,0.65);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+ 
+.result .cta-link {
+  display: inline-block;
+  background: #ffffff;
+  color: #1B3A2F;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 50px;
+  transition: opacity 0.15s, transform 0.12s;
+  letter-spacing: 0.01em;
+}
+ 
+.result .cta-link:hover { opacity: 0.88; transform: translateY(-1px); }
+ 
+.reset-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 14px;
+  padding: 4px 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s;
+  display: none;
+}
+.reset-btn.visible { display: inline-block; }
+.reset-btn:hover { color: rgba(255,255,255,0.7); }
+</style>
+</head>
+<body>
+ 
+<div class="widget">
+  <h2>What's Your Vibe Tonight?</h2>
+  <p class="sub">Pick a mood — we'll match you to the right flower.</p>
+ 
+  <div class="vibes">
+    <button class="vibe-btn" data-vibe="relax">
+      <span class="emoji">🌿</span>
+      <span class="label">Unwind</span>
+    </button>
+    <button class="vibe-btn" data-vibe="focus">
+      <span class="emoji">✨</span>
+      <span class="label">Focus</span>
+    </button>
+    <button class="vibe-btn" data-vibe="sleep">
+      <span class="emoji">🌙</span>
+      <span class="label">Sleep</span>
+    </button>
+    <button class="vibe-btn" data-vibe="social">
+      <span class="emoji">🔥</span>
+      <span class="label">Get Social</span>
+    </button>
+  </div>
+ 
+  <div class="result" id="result">
+    <div class="tier" id="result-tier"></div>
+    <div class="strain-name" id="result-strain"></div>
+    <div class="desc" id="result-desc"></div>
+    <a href="https://mood.com/shop/product-category/flower" class="cta-link" target="_blank" rel="noopener">Shop This Vibe →</a>
+  </div>
+ 
+  <button class="reset-btn" id="reset-btn">Start over</button>
+</div>
+ 
+<script>
+var recommendations = {
+  relax: {
+    tier: "🌿 Top-Shelf Pick",
+    strain: "Indica-Leaning Flower",
+    desc: "Full-body ease without the fog. Perfect for winding down after work, deep stretches, or just doing absolutely nothing — and feeling great about it.",
+    color: "#C8A4C0",
+    url: "https://mood.com/shop/product-mood?filter=chill"
+  },
+  focus: {
+    tier: "✨ Premium Pick",
+    strain: "Sativa-Dominant Flower",
+    desc: "Clear-headed and creative. Great for afternoon sessions, tackling a project, or anything that benefits from a little extra spark.",
+    color: "#A4B8C8",
+    url: "https://mood.com/shop/product-mood?filter=focused"
+  },
+  sleep: {
+    tier: "🌙 Top-Shelf Pick",
+    strain: "Heavy Indica Flower",
+    desc: "Deep, sedating, and built for rest. High myrcene terpene profiles help guide you from the couch to an actual good night's sleep.",
+    color: "#A4C0B4",
+    url: "https://mood.com/shop/product-mood?filter=sleepy"
+  },
+  social: {
+    tier: "🔥 Premium Pick",
+    strain: "Hybrid Flower",
+    desc: "Upbeat, talkative, and easy. The kind of flower that makes a good hang great — sociable effects with just enough edge to keep things interesting.",
+    color: "#C8B8A4",
+    url: "https://mood.com/shop/product-mood?filter=social"
+  }
+};
+ 
+var buttons = document.querySelectorAll('.vibe-btn');
+var result = document.getElementById('result');
+var resetBtn = document.getElementById('reset-btn');
+var tierEl = document.getElementById('result-tier');
+var strainEl = document.getElementById('result-strain');
+var descEl = document.getElementById('result-desc');
+ 
+buttons.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var vibe = btn.getAttribute('data-vibe');
+    var rec = recommendations[vibe];
+ 
+    buttons.forEach(function(b) { b.classList.remove('selected'); });
+    btn.classList.add('selected');
+ 
+    tierEl.textContent = rec.tier;
+    tierEl.style.color = rec.color;
+    strainEl.textContent = rec.strain;
+    descEl.textContent = rec.desc;
+ 
+    document.querySelector('.cta-link').setAttribute('href', rec.url);
+ 
+    result.classList.remove('visible');
+    void result.offsetWidth;
+    result.classList.add('visible');
+    resetBtn.classList.add('visible');
+  });
+});
+ 
+resetBtn.addEventListener('click', function() {
+  buttons.forEach(function(b) { b.classList.remove('selected'); });
+  result.classList.remove('visible');
+  resetBtn.classList.remove('visible');
+});
+</script>
+ 
+</body>
+</html>
